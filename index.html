@@ -353,6 +353,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 $('#salary').oninput=()=>{S.salary[S.ym]=num($('#salary').value);save();payInfo()};
 render();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})})}</script>
 </body>
 </html>
