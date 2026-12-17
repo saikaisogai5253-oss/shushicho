@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ギャンブル収支帳</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f5;--card:#fff;--ink:#18212f;--sub:#6b7686;--line:#dde2ea;--win:#0f8a5f;--lose:#cf3a2f;--acc:#2b3a67;--onacc:#fff;--shade:rgba(10,16,28,.45);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151d;--card:#19212c;--ink:#e8edf4;--sub:#93a0b2;--line:#2a3441;--win:#3ecf94;--lose:#ff7a6e;--acc:#8fa2ee;--onacc:#10151d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151d;--card:#19212c;--ink:#e8edf4;--sub:#93a0b2;--line:#2a3441;--win:#3ecf94;--lose:#ff7a6e;--acc:#8fa2ee;--onacc:#10151d;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;font-size:15px;line-height:1.5;padding-bottom:170px}
+.wrap{max-width:520px;margin:0 auto;padding:16px}
+button{font:inherit;color:inherit;cursor:pointer}
+.month{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.month b{font-size:17px}
+.arrow{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px}
+.hero{background:var(--card);border-radius:18px;padding:20px 18px 14px;border:1px solid var(--line)}
+.hero .lab{color:var(--sub);font-size:13px}
+.hero .big{font-size:44px;font-weight:900;letter-spacing:-.02em;line-height:1.15}
+.win{color:var(--win)}.lose{color:var(--lose)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.stats div{min-width:0}.stats .k{color:var(--sub);font-size:12px}.stats .v{font-weight:700;font-size:16px}
+.tabs{display:flex;gap:6px;margin:14px 0 10px;overflow-x:auto}
+.pay{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.pay .r{display:flex;align-items:center;gap:10px}
+.pay label{margin:0;flex:none;font-size:13px}
+.pay input{text-align:right;font-weight:700}
+.pay .pv{font-size:13px;color:var(--sub);margin-top:8px;line-height:1.7}
+.pay .pv b:not(.win):not(.lose){color:var(--ink)}
+.tab{flex:1 0 auto;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px;color:var(--sub)}
+.tab.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 10px 4px;margin-bottom:12px}
+.chart .t{font-size:12px;color:var(--sub);margin:0 4px 2px}
+svg{display:block;width:100%;height:auto}
+.empty{color:var(--sub);text-align:center;padding:28px 8px}
+.item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.item .d{width:68px;flex:none;font-size:13px;color:var(--sub);line-height:1.3;white-space:nowrap}
+.item .m{flex:1;min-width:0}
+.item .n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .s{font-size:12px;color:var(--sub)}
+.item .b{font-weight:900;font-size:17px;flex:none}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:0 7px;border-radius:999px;margin-right:6px;background:var(--line);color:var(--ink)}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom,0px));background:var(--acc);color:var(--onacc);border:0;border-radius:999px;padding:15px 34px;font-weight:900;font-size:16px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.shade{position:fixed;inset:0;background:var(--shade);display:none;z-index:20}
+.shade.open{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:var(--card);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:92%;overflow-y:auto;z-index:21}
+.sheet h2{margin:0 0 12px;font-size:17px}
+label{display:block;font-size:12px;color:var(--sub);margin:10px 0 4px}
+input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 0 auto;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700;color:var(--sub)}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.prev{margin-top:12px;text-align:center;font-size:13px;color:var(--sub)}
+.prev b{font-size:24px;display:block}
+.acts{display:flex;gap:8px;margin-top:14px}
+.acts button{flex:1;padding:13px 0;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:900}
+.acts .save{flex:2;background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.acts .del{color:var(--lose)}
+.err{color:var(--lose);font-size:13px;margin-top:8px;min-height:1em}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:10}
+.nav button{flex:1;border:0;background:none;padding:9px 0 8px;font-size:12px;font-weight:700;color:var(--sub)}
+.nav button.on{color:var(--acc)}
+.nav span{display:block;font-size:20px;line-height:1.2}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{text-align:center;font-size:12px;font-weight:700;color:var(--sub);padding:4px 0}
+.cal .c{min-height:64px;border-radius:8px;background:var(--card);border:1px solid var(--line);padding:5px 1px 2px;text-align:center;color:var(--ink);min-width:0}
+.cal .c.out{opacity:.45;background:var(--bg)}
+.cal .c.sel{outline:2px solid var(--acc);outline-offset:-1px}
+.cal .n{font-size:14px;line-height:24px}
+.cal .today .n{background:var(--acc);color:var(--onacc);border-radius:999px;width:24px;margin:0 auto;font-weight:700}
+.cal .v{font-size:11px;font-weight:700;margin-top:3px;white-space:nowrap}
+.calTot{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px}
+.calTot span{color:var(--sub);font-size:13px}.calTot b{font-size:26px;font-weight:900}
+.dayhead{margin:18px 2px 8px;font-weight:700}
+.note{font-size:12px;color:var(--lose);margin:0 4px 6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.two .k{color:var(--sub);font-size:12px}
+.two .mid{font-size:22px;font-weight:900;line-height:1.3;letter-spacing:-.01em}
+</style>
+<meta name="theme-color" content="#2b3a67">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="収支帳">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+</head>
+<body>
+<div class="wrap">
+  <div class="month" id="monthBar">
+    <button class="arrow" id="prevM" aria-label="前の月">‹</button>
+    <b id="ymLabel"></b>
+    <button class="arrow" id="nextM" aria-label="次の月">›</button>
+  </div>
+  <div id="pageList">
+  <div class="pay">
+    <div class="r"><label for="salary">今月の給料（円）</label><input id="salary" type="number" inputmode="numeric" min="0" placeholder="例 300000"></div>
+    <div class="pv" id="payInfo"></div>
+  </div>
+  <div class="hero">
+    <div class="lab" id="heroLab">今月の収支</div>
+    <div class="big" id="bal">0</div>
+    <div class="stats">
+      <div><div class="k">投資</div><div class="v" id="sInv">0</div></div>
+      <div><div class="k">勝率</div><div class="v" id="sRate">—</div></div>
+      <div><div class="k">時給</div><div class="v" id="sWage">—</div></div>
+    </div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-t="all">すべて</button>
+    <button class="tab" data-t="パチンコ">パチンコ</button>
+    <button class="tab" data-t="スロット">スロット</button>
+    <button class="tab" data-t="競馬">競馬</button>
+    <button class="tab" data-t="競艇">競艇</button>
+    <button class="tab" data-t="麻雀">麻雀</button>
+    <button class="tab" data-t="その他">その他</button>
+  </div>
+  <div class="note" id="chartNote">※その他は収支に反映されません</div>
+  <div class="chart"><div class="t">月の累計収支</div><div id="chart"></div></div>
+  <div id="list"></div>
+  </div>
+  <div id="pageCal" hidden>
+    <div class="cal" id="cal"></div>
+    <div class="calTot"><span>今月の収支（全種目）</span><b id="calTotal">0</b></div>
+    <div class="dayhead" id="dayHead"></div>
+    <div id="dayList"></div>
+  </div>
+  <div id="pageTot" hidden>
+    <div class="hero"><div class="lab" id="totLab">通算</div>
+      <div class="two">
+        <div><div class="k">給料だけの通算</div><div class="mid" id="tSal">0</div></div>
+        <div><div class="k">給料＋収支の通算</div><div class="mid" id="totBig">0</div></div>
+      </div>
+      <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+        <div><div class="k">収支の通算</div><div class="v" id="tBal">0</div></div>
+        <div><div class="k">給料の月平均</div><div class="v" id="tAvg">—</div></div>
+        <div><div class="k">その他の支出の通算</div><div class="v" id="tOth">0</div></div>
+      </div></div>
+    <div class="dayhead">月ごとの内訳</div>
+    <div id="totList"></div>
+  </div>
+</div>
+<button class="fab" id="add">＋ 記録する</button>
+<nav class="nav"><button data-p="list" class="on"><span>☰</span>記録</button><button data-p="cal"><span>▦</span>カレンダー</button><button data-p="tot"><span>Σ</span>通算</button></nav>
+
+<div class="shade" id="shade">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h2 id="sheetTitle">記録する</h2>
+    <div class="row">
+      <div><label id="fInvLab">投資（円）</label><input id="fInv" type="number" inputmode="numeric" min="0"></div>
+      <div id="fRetBox"><label>回収（円）</label><input id="fRet" type="number" inputmode="numeric" min="0"></div>
+    </div>
+    <label>日付</label><input type="date" id="fDate">
+    <label>種別</label>
+    <div class="seg" id="fType"><button data-v="パチンコ" class="on">パチンコ</button><button data-v="スロット">スロット</button><button data-v="競馬">競馬</button><button data-v="競艇">競艇</button><button data-v="麻雀">麻雀</button><button data-v="その他">その他</button></div>
+    <div class="row">
+      <div><label>店名・場所</label><input id="fShop" list="shops" autocomplete="off"></div>
+      <div><label id="fMachineLab">機種・レース等</label><input id="fMachine" list="machines" autocomplete="off"></div>
+    </div>
+    <div id="extra" hidden><label id="extraLab"></label><input id="fExtra" autocomplete="off"></div>
+    <div class="row">
+      <div id="fHoursBox"><label>遊技時間（時間）</label><input id="fHours" type="number" inputmode="decimal" min="0" step="0.5"></div>
+      <div><label>メモ</label><input id="fMemo" autocomplete="off"></div>
+    </div>
+    <div class="prev" id="fPrev">この記録の収支<b id="fBal">0</b></div>
+    <div class="err" id="err"></div>
+    <div class="acts">
+      <button id="del" class="del" hidden>削除</button>
+      <button id="cancel">閉じる</button>
+      <button id="save" class="save">保存</button>
+    </div>
+  </div>
+</div>
+<datalist id="shops"></datalist><datalist id="machines"></datalist>
+
+<script>
+const KEY='pachislo-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const yen=n=>(n>0?'+':n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString('ja-JP');
+const cls=n=>n>0?'win':n<0?'lose':'';
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const WD=['日','月','火','水','木','金','土'];
+let S={entries:[],salary:{},page:'list',sel:iso(new Date()),ym:iso(new Date()).slice(0,7),type:'all',edit:null,armed:false,ftype:'パチンコ'};
+try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&Array.isArray(r.entries))S.entries=r.entries;if(r&&r.salary&&typeof r.salary==='object')S.salary=r.salary}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({entries:S.entries,salary:S.salary}))}catch(e){}}
+const isOther=e=>e.type==='その他';const bal=e=>isOther(e)?0:e.ret-e.inv;
+
+function monthItems(){
+  return S.entries.filter(e=>e.date.startsWith(S.ym)&&(S.type==='all'||e.type===S.type));
+}
+function chart(items){
+  const [y,m]=S.ym.split('-').map(Number),days=new Date(y,m,0).getDate();
+  if(!items.length)return '<div class="empty">この月の記録はまだありません</div>';
+  const a=items.slice().sort((p,q)=>p.date.localeCompare(q.date)||p.id-q.id);
+  let c=0;const pts=[[0,0]];
+  a.forEach(e=>{c+=bal(e);pts.push([+e.date.slice(8),c])});
+  const W=320,H=120,px=10,py=14,lo=Math.min(0,...pts.map(p=>p[1])),hi=Math.max(0,...pts.map(p=>p[1])),span=(hi-lo)||1;
+  const X=d=>px+d/days*(W-2*px),Y=v=>py+(hi-v)/span*(H-2*py);
+  const col=c>=0?'var(--win)':'var(--lose)';
+  const path=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+  const last=pts[pts.length-1];
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="月の累計収支グラフ"><line x1="${px}" x2="${W-px}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)" stroke-dasharray="4 4"/><path d="${path}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(last[0])}" cy="${Y(last[1])}" r="4.5" fill="${col}"/></svg>`;
+}
+function payInfo(){
+  const sal=S.salary[S.ym]||0;
+  const all=S.entries.filter(e=>e.date.startsWith(S.ym));
+  const b=all.reduce((s,e)=>s+bal(e),0),inv=all.reduce((s,e)=>s+(isOther(e)?0:e.inv),0),ot=all.reduce((s,e)=>s+(isOther(e)?e.inv:0),0);
+  const el=$('#payInfo');
+  if(!sal){el.textContent='給料を入れると、給料に対する投資の割合が出ます';return}
+  el.innerHTML=`<div>給料＋全種目の収支 <b class="${cls(b)}">${(sal+b).toLocaleString('ja-JP')}円</b></div><div>全種目の収支 <b class="${cls(b)}">${yen(b)}</b>／投資は給料の <b>${Math.round(inv/sal*100)}%</b></div>${ot?`<div>その他の支出 <b>${ot.toLocaleString('ja-JP')}円</b>（収支には入りません）</div>`:''}`;
+}
+function render(){
+  const [y,m]=S.ym.split('-');
+  $('#ymLabel').textContent=y+'年'+Number(m)+'月';
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===S.type));
+  const all=monthItems(),oth=S.type==='その他',items=all.filter(e=>!isOther(e));
+  const total=items.reduce((s,e)=>s+bal(e),0),inv=items.reduce((s,e)=>s+e.inv,0);
+  const wins=items.filter(e=>bal(e)>0).length,hrs=items.reduce((s,e)=>s+(e.hours||0),0);
+  const b=$('#bal');b.textContent=yen(total);b.className='big '+cls(total);
+  $('#sInv').textContent=inv.toLocaleString('ja-JP');
+  $('#sRate').textContent=items.length?Math.round(wins/items.length*100)+'%（'+wins+'勝'+(items.length-wins)+'敗）':'—';
+  $('#sWage').textContent=hrs>0?yen(total/hrs)+'/h':'—';
+  $('#chart').innerHTML=chart(items);
+  const o2=all.reduce((s,e)=>s+(isOther(e)?e.inv:0),0);
+  $('#heroLab').textContent=oth?'今月のその他の支出（収支には入りません）':'今月の収支';
+  if(oth){b.textContent=o2.toLocaleString('ja-JP')+'円';b.className='big'}
+  $('#sInv').closest('.stats').style.display=oth?'none':'';
+  $('#chart').closest('.chart').style.display=oth?'none':'';
+  $('#chartNote').style.display=oth?'none':'';
+  $('#salary').value=S.salary[S.ym]||'';payInfo();
+  const sorted=all.slice().sort((p,q)=>q.date.localeCompare(p.date)||q.id-p.id);
+  $('#list').innerHTML=sorted.map(e=>{
+    const d=new Date(e.date+'T00:00:00'),n=bal(e);
+    const title=[e.shop,e.machine].filter(Boolean).join(' / ')||'（店・機種なし）';
+    return `<button class="item" data-id="${e.id}"><div class="d">${d.getMonth()+1}月${d.getDate()}日<br>${WD[d.getDay()]}曜日</div><div class="m"><div class="n">${esc(title)}</div><div class="s"><span class="pill">${esc(e.type)}</span>${spec(e)}${flow(e)}${e.hours?' ・'+e.hours+'h':''}${e.memo?' ・'+esc(e.memo):''}</div></div>${amt(e)}</button>`}).join('');
+  const uniq=k=>[...new Set(S.entries.map(e=>e[k]).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
+  $('#shops').innerHTML=uniq('shop');$('#machines').innerHTML=uniq('machine');
+  calRender();totRender();pageShow();
+}
+function calRender(){
+  const [y,m]=S.ym.split('-').map(Number);
+  const first=new Date(y,m-1,1),last=new Date(y,m,0),weeks=Math.ceil((first.getDay()+last.getDate())/7);
+  const sum={};S.entries.forEach(e=>{if(!isOther(e))sum[e.date]=(sum[e.date]||0)+bal(e)});
+  const td=iso(new Date());
+  let h=WD.map(w=>`<div class="h">${w}</div>`).join('');
+  for(let i=0;i<weeks*7;i++){
+    const d=new Date(y,m-1,1-first.getDay()+i),k=iso(d),v=sum[k];
+    h+=`<button class="c${d.getMonth()!==m-1?' out':''}${k===td?' today':''}${k===S.sel?' sel':''}" data-d="${k}"><div class="n">${d.getDate()}</div><div class="v ${v==null?'':cls(v)}">${v==null?'':(v<0?'−':'')+Math.abs(v).toLocaleString('ja-JP')}</div></button>`;
+  }
+  $('#cal').innerHTML=h;
+  const mon=S.entries.filter(e=>e.date.startsWith(S.ym)).reduce((s,e)=>s+bal(e),0);
+  const t=$('#calTotal');t.textContent=yen(mon)+'円';t.className=cls(mon);
+  const sd=new Date(S.sel+'T00:00:00');
+  $('#dayHead').textContent=(sd.getMonth()+1)+'月'+sd.getDate()+'日'+WD[sd.getDay()]+'曜日の記録';
+  const day=S.entries.filter(e=>e.date===S.sel).sort((p,q)=>q.id-p.id);
+  $('#dayList').innerHTML=day.length?day.map(e=>{const n=bal(e),title=[e.shop,e.machine].filter(Boolean).join(' / ')||'（店・機種なし）';
+    return `<button class="item" data-id="${e.id}"><div class="m"><div class="n">${esc(title)}</div><div class="s"><span class="pill">${esc(e.type)}</span>${spec(e)}${flow(e)}${e.hours?' ・'+e.hours+'h':''}${e.memo?' ・'+esc(e.memo):''}</div></div>${amt(e)}</button>`}).join(''):'<div class="empty">この日の記録はありません。「＋ 記録する」から追加できます</div>';
+}
+function totRender(){
+  const ks=[...S.entries.map(e=>e.date.slice(0,7)),...Object.keys(S.salary).filter(k=>S.salary[k]>0)].sort();
+  if(!ks.length){
+    $('#totLab').textContent='通算';$('#totBig').textContent='0円';$('#tSal').textContent='0円';$('#tBal').textContent='0';$('#tAvg').textContent='—';
+    $('#totList').innerHTML='<div class="empty">記録か給料を入れると、ここに通算が出ます</div>';return}
+  let [y,m]=ks[0].split('-').map(Number);
+  const now=iso(new Date()).slice(0,7),endK=ks[ks.length-1]>now?ks[ks.length-1]:now;
+  const rows=[];let cum=0,salSum=0,balSum=0,salN=0,otSum=0;
+  for(;;){
+    const k=y+'-'+String(m).padStart(2,'0');
+    const sal=S.salary[k]||0,b=S.entries.filter(e=>e.date.startsWith(k)).reduce((s,e)=>s+bal(e),0),ot=S.entries.filter(e=>e.date.startsWith(k)&&isOther(e)).reduce((s,e)=>s+e.inv,0);
+    otSum+=ot;cum+=sal+b;salSum+=sal;balSum+=b;if(sal>0)salN++;
+    rows.push({y,m,sal,b,cum,sc:salSum,ot});
+    if(k>=endK)break;
+    m++;if(m>12){m=1;y++}
+  }
+  $('#totLab').textContent=rows.length+'ヶ月間の通算';
+  $('#totBig').textContent=cum.toLocaleString('ja-JP')+'円';
+  $('#tSal').textContent=salSum.toLocaleString('ja-JP')+'円';
+  const tb=$('#tBal');tb.textContent=yen(balSum);tb.className='v '+cls(balSum);
+  $('#tAvg').textContent=salN?Math.round(salSum/salN).toLocaleString('ja-JP'):'—';
+  $('#tOth').textContent=otSum.toLocaleString('ja-JP')+'円';
+  $('#totList').innerHTML=rows.slice().reverse().map(r=>`<div class="item"><div class="m"><div class="n">${r.y}年${r.m}月</div><div class="s">給料 ${r.sal?r.sal.toLocaleString('ja-JP'):'未入力'} ／ 収支 <span class="${cls(r.b)}">${yen(r.b)}</span>${r.ot?' ／ その他 −'+r.ot.toLocaleString('ja-JP'):''}</div><div class="s">給料だけの累計 ${r.sc.toLocaleString('ja-JP')}</div></div><div class="b"><div class="s" style="text-align:right">給料＋収支の累計</div>${r.cum.toLocaleString('ja-JP')}</div></div>`).join('');
+}
+function pageShow(){
+  $('#pageList').hidden=S.page!=='list';$('#pageCal').hidden=S.page!=='cal';$('#pageTot').hidden=S.page!=='tot';
+  $('#monthBar').hidden=S.page==='tot';$('#add').hidden=S.page==='tot';
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===S.page));
+}
+function amt(e){return isOther(e)?`<div class="b">−${e.inv.toLocaleString('ja-JP')}</div>`:`<div class="b ${cls(bal(e))}">${yen(bal(e))}</div>`}
+function flow(e){return isOther(e)?'':`投資${e.inv.toLocaleString('ja-JP')} 回収${e.ret.toLocaleString('ja-JP')}`}
+function spec(e){return e.type==='パチンコ'&&e.border?'ボーダー'+esc(e.border)+' ・':e.type==='スロット'&&e.setting?'予想設定'+esc(e.setting)+' ・':''}
+function setType(v){S.ftype=v;document.querySelectorAll('#fType button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  const ex=v==='パチンコ'?['ボーダー（1000円あたりの回転数）','例 18.5','decimal']:v==='スロット'?['予想設定','例 4 / 456 / 高設定','text']:null;
+  $('#extra').hidden=!ex;
+  if(ex){$('#extraLab').textContent=ex[0];const i=$('#fExtra');i.placeholder=ex[1];i.inputMode=ex[2]}
+  $('#fMachineLab').textContent=ex?'機種名':v==='その他'?'内容':'機種・レース等';
+  const o=v==='その他';
+  $('#fRetBox').hidden=o;$('#fHoursBox').hidden=o;$('#fPrev').hidden=o;
+  $('#fInvLab').textContent=o?'金額（円）':'投資（円）';
+}
+function preview(){const n=num($('#fRet').value)-num($('#fInv').value);const el=$('#fBal');el.textContent=yen(n);el.className=cls(n)}
+function openSheet(id){
+  S.edit=id;S.armed=false;$('#err').textContent='';
+  const e=id?S.entries.find(x=>x.id===id):null;
+  $('#sheetTitle').textContent=e?'記録を直す':'記録する';
+  $('#fDate').value=e?e.date:(S.page==='cal'?S.sel:(S.ym===iso(new Date()).slice(0,7)?iso(new Date()):S.ym+'-01'));
+  setType(e?e.type:(S.type==='all'?'パチンコ':S.type));
+  $('#fShop').value=e?e.shop:'';$('#fMachine').value=e?e.machine:'';
+  $('#fInv').value=e?e.inv:'';$('#fRet').value=e?e.ret:'';
+  $('#fHours').value=e&&e.hours?e.hours:'';$('#fMemo').value=e?e.memo:'';
+  $('#fExtra').value=e?((e.type==='パチンコ'?e.border:e.type==='スロット'?e.setting:'')||''):'';
+  const d=$('#del');d.hidden=!e;d.textContent='削除';
+  preview();$('#shade').classList.add('open');
+}
+const closeSheet=()=>$('#shade').classList.remove('open');
+function saveEntry(){
+  const date=$('#fDate').value,inv=num($('#fInv').value),ret=num($('#fRet').value);
+  if(!date){$('#err').textContent='日付を入力してください';return}
+  if(S.ftype==='その他'){if($('#fInv').value===''){$('#err').textContent='金額を入力してください';return}}else if($('#fInv').value===''&&$('#fRet').value===''){$('#err').textContent='投資か回収の金額を入力してください';return}
+  const rec={date,type:S.ftype,shop:$('#fShop').value.trim(),machine:$('#fMachine').value.trim(),inv,ret:S.ftype==='その他'?0:ret,hours:S.ftype==='その他'?0:num($('#fHours').value),memo:$('#fMemo').value.trim(),border:S.ftype==='パチンコ'?$('#fExtra').value.trim():'',setting:S.ftype==='スロット'?$('#fExtra').value.trim():''};
+  if(S.edit){Object.assign(S.entries.find(x=>x.id===S.edit),rec)}
+  else{rec.id=Date.now();S.entries.push(rec)}
+  save();S.ym=date.slice(0,7);S.sel=date;closeSheet();render();
+}
+$('#add').onclick=()=>openSheet(null);
+$('#cancel').onclick=closeSheet;
+$('#shade').addEventListener('click',e=>{if(e.target.id==='shade')closeSheet()});
+$('#save').onclick=saveEntry;
+$('#del').onclick=function(){
+  if(!S.armed){S.armed=true;this.textContent='もう一度押すと削除';return}
+  S.entries=S.entries.filter(x=>x.id!==S.edit);save();closeSheet();render();
+};
+$('#fInv').oninput=preview;$('#fRet').oninput=preview;
+$('#fType').onclick=e=>{const b=e.target.closest('button');if(b){if(b.dataset.v!==S.ftype)$('#fExtra').value='';setType(b.dataset.v)}};
+$('#tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){S.type=b.dataset.t;render()}};
+$('#list').onclick=e=>{const b=e.target.closest('.item');if(b)openSheet(Number(b.dataset.id))};
+function shift(k){let [y,m]=S.ym.split('-').map(Number);m+=k;if(m<1){m=12;y--}if(m>12){m=1;y++}S.ym=y+'-'+String(m).padStart(2,'0');S.sel=S.ym===iso(new Date()).slice(0,7)?iso(new Date()):S.ym+'-01';render()}
+$('#prevM').onclick=()=>shift(-1);$('#nextM').onclick=()=>shift(1);
+$('#cal').onclick=e=>{const b=e.target.closest('.c');if(!b)return;S.sel=b.dataset.d;S.ym=S.sel.slice(0,7);render()};
+$('#dayList').onclick=e=>{const b=e.target.closest('.item');if(b)openSheet(Number(b.dataset.id))};
+$('.nav').onclick=e=>{const b=e.target.closest('button');if(b){S.page=b.dataset.p;render();window.scrollTo(0,0)}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+$('#salary').oninput=()=>{S.salary[S.ym]=num($('#salary').value);save();payInfo()};
+render();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+</body>
+</html>
