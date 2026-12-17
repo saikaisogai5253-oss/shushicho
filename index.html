@@ -52,6 +52,7 @@ svg{display:block;width:100%;height:auto}
 .sheet h2{margin:0 0 12px;font-size:17px}
 label{display:block;font-size:12px;color:var(--sub);margin:10px 0 4px}
 input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+input[type=date]{display:block;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;text-align:center}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{flex:1 0 auto;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700;color:var(--sub)}
@@ -154,11 +155,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <div class="shade" id="shade">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <h2 id="sheetTitle">記録する</h2>
+    <label>日付</label><input type="date" id="fDate">
     <div class="row">
       <div><label id="fInvLab">投資（円）</label><input id="fInv" type="number" inputmode="numeric" min="0"></div>
       <div id="fRetBox"><label>回収（円）</label><input id="fRet" type="number" inputmode="numeric" min="0"></div>
     </div>
-    <label>日付</label><input type="date" id="fDate">
     <label>種別</label>
     <div class="seg" id="fType"><button data-v="パチンコ" class="on">パチンコ</button><button data-v="スロット">スロット</button><button data-v="競馬">競馬</button><button data-v="競艇">競艇</button><button data-v="麻雀">麻雀</button><button data-v="その他">その他</button></div>
     <div class="row">
